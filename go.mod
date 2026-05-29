@@ -1,4 +1,4 @@
-module github.com/kubescape/kubescape/v3
+module github.com/devantler/kubescape/v3
 
 go 1.25.5
 

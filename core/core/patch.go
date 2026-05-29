@@ -198,7 +198,11 @@ func patchWithContext(ctx context.Context, buildkitAddr, image, reportFile, patc
 	defer bkClient.Close()
 
 	dockerConfig := config.LoadDefaultConfigFile(os.Stderr)
-	cfg := authprovider.DockerAuthProviderConfig{ConfigFile: dockerConfig}
+	// buildkit v0.28.0 replaced DockerAuthProviderConfig.ConfigFile with
+	// AuthConfigProvider (see moby/buildkit#5810). Mirror the upstream-master fix
+	// so this builds against buildkit >= v0.28.1, which carries the fixes for
+	// CVE-2026-33747 / CVE-2026-33748.
+	cfg := authprovider.DockerAuthProviderConfig{AuthConfigProvider: authprovider.LoadAuthConfig(dockerConfig)}
 	attachable := []session.Attachable{authprovider.NewDockerAuthProvider(cfg)}
 	solveOpt := client.SolveOpt{
 		Exports: []client.ExportEntry{
